@@ -1,0 +1,7 @@
+{
+  "name": "cholayil-architectural-ai-platform",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Architectural AI courses, plugins, and studio services storefront with Instagram DM automation and Razorpay checkout."
+}
