@@ -31,7 +31,7 @@ export default async function handler(req, res) {
 
     if (igUserId && process.env.IG_ACCESS_TOKEN) {
       try {
-        const title = offering ? offering.title : 'Cholayil Studio Program';
+        const title = offering ? offering.title : 'Forma Labs Program';
         await sendTextDm(
           igUserId,
           `${AUTOMATION.paymentConfirmationPrefix} ${razorpay_payment_id} (${title}).`
