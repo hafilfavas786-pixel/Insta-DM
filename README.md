@@ -1,6 +1,6 @@
-# CHOLAYIL — Architectural AI Courses, Plugins & Studio Automation
+# FORMA LABS — Architectural AI Academy, Plugins & Studio Automation
 
-Corporate storefront, Razorpay checkout, and Instagram Comment/DM follow-gate automation for **MUHAMMED HAFIL FAVAS CHOLAYIL** (`@hafil_favas`).
+Corporate storefront, Razorpay checkout, and Instagram Comment/DM follow-gate automation for **FORMA LABS EDUVENTURES** (`@hafil_favas`).
 
 ## How to Update Courses, Plugins, Prices & Messages Later
 Edit a single file: **`config/catalog.js`**
@@ -22,7 +22,7 @@ Push to `main` on GitHub — Vercel deploys automatically.
 ## Required Vercel Environment Variables
 - `VERIFY_TOKEN` — Meta webhook verify token
 - `IG_ACCESS_TOKEN` — Instagram / Meta access token for `@hafil_favas`
-- `IG_ACCOUNT_ID` — `17841402002748237`
+- `IG_ACCOUNT_ID` — @17841402002748237`
 - `facebook_app_secret` — Meta app secret (verifies `x-hub-signature-256`)
 - `razorpay_key` — Razorpay Key ID (Test or Live)
 - `razorpay_secret` — Razorpay Key Secret
