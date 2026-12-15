@@ -8,10 +8,10 @@
  */
 
 export const BRAND = {
-  studioName: 'CHOLAYIL',
+  studioName: 'FORMA LABS',
   studioSubtitle: 'ARCHITECTURAL AI & COMPUTATION',
-  legalName: 'MUHAMMED HAFIL FAVAS CHOLAYIL',
-  founderName: 'Hafil Favas',
+  legalName: 'FORMA LABS EDUVENTURES',
+  founderName: 'Forma Faculty',
   founderRole: 'Principal Architect & Computational AI Lead',
   instagramHandle: '@hafil_favas',
   instagramUrl: 'https://www.instagram.com/hafil_favas/',
@@ -38,7 +38,7 @@ export const AUTOMATION = {
     enabled: true,
     // Sent as the 1st Private Reply DM when someone comments on a Reel/Post
     initialPrompt:
-      'Thank you for connecting with Cholayil Studio. To unlock access to our architectural AI courses, CAD/BIM plugins, and technical resources, please follow @hafil_favas and tap below to verify.',
+      'Thank you for connecting with Forma Labs. To unlock access to our architectural AI courses, CAD/BIM plugins, and technical resources, please follow @hafil_favas and tap below to verify.',
     verifyButtonTitle: 'I Follow — Get Link',
     // Sent if user replies/taps button BEFORE following @hafil_favas
     notFollowingReply:
@@ -51,7 +51,7 @@ export const AUTOMATION = {
 
   // DM sent automatically after Razorpay payment succeeds (when user arrived from Instagram DM).
   paymentConfirmationPrefix:
-    'Payment confirmed. Thank you for enrolling with Cholayil Studio (MUHAMMED HAFIL FAVAS CHOLAYIL). Your order reference is',
+    'Payment confirmed. Thank you for enrolling with Forma Labs (FORMA LABS EDUVENTURES). Your order reference is',
 };
 
 export const OFFERINGS = [
@@ -110,7 +110,7 @@ export const OFFERINGS = [
     code: 'PLG-01',
     category: 'plugin',
     categoryLabel: 'CAD / BIM Plugin',
-    title: 'Cholayil Parametric Facade & Fenestration Suite',
+    title: 'Forma Parametric Facade & Fenestration Suite',
     tagline: 'Precision Ruby & Python plugin for rapid louvers, parametric openings, and architectural detailing.',
     priceInr: 2499,
     billingLabel: 'Single Seat License',
