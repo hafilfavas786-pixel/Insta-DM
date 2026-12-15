@@ -1,30 +1,69 @@
-import crypto from 'crypto';
+import { AUTOMATION } from '../config/catalog.js';
+import { sendTextDm } from '../lib/instagram.js';
+import {
+  getRazorpayWebhookSecret,
+  readRawBody,
+  verifyWebhookSignature,
+} from '../lib/razorpay.js';
+
+export const config = {
+  api: {
+    bodyParser: false,
+  },
+};
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') {
     return res.status(405).send('Method Not Allowed');
   }
 
-  const secret = process.env.RAZORPAY_WEBHOOK_SECRET;
-  const signature = req.headers['x-razorpay-signature'];
+  try {
+    const rawBody = await readRawBody(req);
+    const signature = req.headers['x-razorpay-signature'];
+    const secret = getRazorpayWebhookSecret();
 
-  if (secret && signature) {
-    const expectedSignature = crypto
-      .createHmac('sha256', secret)
-      .update(JSON.stringify(req.body))
-      .digest('hex');
-
-    if (expectedSignature !== signature) {
-      return res.status(400).json({ error: 'Invalid signature' });
+    if (secret) {
+      if (!signature || !verifyWebhookSignature(rawBody, signature)) {
+        console.warn('Invalid Razorpay webhook signature');
+        return res.status(400).json({ error: 'Invalid signature' });
+      }
     }
+
+    const payload = rawBody ? JSON.parse(rawBody) : {};
+    const event = payload.event;
+    console.log('Razorpay webhook event:', event);
+
+    if (
+      event === 'payment.captured' ||
+      event === 'order.paid' ||
+      event === 'payment_link.paid'
+    ) {
+      const paymentEntity = payload?.payload?.payment?.entity || {};
+      const orderEntity = payload?.payload?.order?.entity || {};
+      const linkEntity = payload?.payload?.payment_link?.entity || {};
+
+      const notes =
+        paymentEntity.notes || orderEntity.notes || linkEntity.notes || {};
+      const igUserId = notes.ig_user_id;
+      const productTitle = notes.product_title || 'Cholayil Studio Program';
+      const refId = paymentEntity.id || orderEntity.id || linkEntity.id || 'confirmed';
+
+      if (igUserId) {
+        try {
+          await sendTextDm(
+            igUserId,
+            `${AUTOMATION.paymentConfirmationPrefix} ${refId} (${productTitle}).`
+          );
+          console.log(`Dispatched Razorpay confirmation DM to ${igUserId}`);
+        } catch (dmErr) {
+          console.error(`Failed sending Razorpay confirmation DM to ${igUserId}:`, dmErr.message);
+        }
+      }
+    }
+
+    return res.status(200).json({ status: 'ok' });
+  } catch (err) {
+    console.error('Razorpay webhook error:', err);
+    return res.status(400).json({ error: 'Invalid payload' });
   }
-
-  const event = req.body.event;
-  console.log('Razorpay event:', event);
-
-  if (event === 'payment.captured' || event === 'payment_link.paid') {
-    // Handle successful payment confirmation here
-  }
-
-  return res.status(200).json({ status: 'ok' });
 }
