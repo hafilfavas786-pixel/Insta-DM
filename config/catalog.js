@@ -23,14 +23,14 @@ export const BRAND = {
 };
 
 export const AUTOMATION = {
-  // Set triggerOnAllComments to false to reply ONLY when a comment comment contains one of `keywords`.
+  // Set triggerOnAllComments to false to reply ONLY when a comment contains one of `keywords`.
   triggerOnAllComments: true,
-  keywords: ['COURS', 'AI', 'AGENT', 'LING', 'PRICE', 'DETAILS', 'JOIN', 'WORKFLOW'],
+  keywords: ['COURSE', 'AI', 'AGENT', 'LINK', 'PRICE', 'DETAILS', 'JOIN', 'WORKFLOW'],
 
   // Public reply under the user's comment (set enabled: false to only send a DM).
   publicCommentReply: {
     enabled: false,
-    text: 'We have shared the access instructions with you via Direct Message.',
+    text: 'We have shared the course access instructions with you via Direct Message.',
   },
 
   // Follow-gate verification settings in Instagram DM.
