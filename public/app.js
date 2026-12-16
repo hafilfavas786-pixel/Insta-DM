@@ -3,16 +3,24 @@ const state = {
   brand: null,
   razorpayKeyId: null,
   filter: 'all',
+  currency: 'INR',
   selected: null,
   igUserId: null,
 };
 
-function formatInr(amount) {
+function formatPrice(item, currency = state.currency) {
+  if (currency === 'USD' && Number(item.priceUsd) > 0) {
+    return new Intl.NumberFormat('en-US', {
+      style: 'currency',
+      currency: 'USD',
+      maximumFractionDigits: 0,
+    }).format(item.priceUsd);
+  }
   return new Intl.NumberFormat('en-IN', {
     style: 'currency',
     currency: 'INR',
     maximumFractionDigits: 0,
-  }).format(amount);
+  }).format(item.priceInr);
 }
 
 function initInstagramTracking() {
@@ -27,6 +35,42 @@ function initInstagramTracking() {
   }
 }
 
+function renderFilters() {
+  const filterBar = document.getElementById('filterBar');
+  if (!filterBar) return;
+
+  const categories = Array.from(new Set(state.offerings.map((o) => o.category)));
+  if (categories.length <= 1) {
+    filterBar.innerHTML = '';
+    return;
+  }
+
+  const labels = {
+    all: 'All Offerings',
+    course: 'AI Courses',
+    plugin: 'CAD / BIM Plugins',
+    service: 'Studio Services',
+  };
+
+  filterBar.innerHTML = ['all', ...categories]
+    .map(
+      (cat) => `
+      <button class="filter-btn ${state.filter === cat ? 'active' : ''}" data-filter="${cat}">
+        ${labels[cat] || cat}
+      </button>
+    `
+    )
+    .join('');
+
+  filterBar.querySelectorAll('.filter-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.filter = btn.dataset.filter || 'all';
+      renderFilters();
+      renderCatalog();
+    });
+  });
+}
+
 function renderCatalog() {
   const grid = document.getElementById('catalogGrid');
   if (!grid) return;
@@ -37,46 +81,108 @@ function renderCatalog() {
       : state.offerings.filter((item) => item.category === state.filter);
 
   if (!items.length) {
+    grid.classList.remove('single-item');
     grid.innerHTML = '<div class="offering-card">No offerings found in this category.</div>';
     return;
   }
 
-  grid.innerHTML = items
-    .map(
-      (item) => `
-      <article class="offering-card" data-id="${item.id}">
+  if (items.length === 1) {
+    const item = items[0];
+    grid.classList.add('single-item');
+    grid.innerHTML = `
+      <article class="offering-card featured-card" data-id="${item.id}">
         <div>
           <div class="card-meta">
-            <span class="card-code">${item.code}</span>
+            <span class="card-code">${item.code} · ${item.badge || 'FLAGSHIP'}</span>
             <span class="card-category">${item.categoryLabel}</span>
           </div>
-          <h3 class="card-title">${item.title}</h3>
-          <p class="card-tagline">${item.tagline}</p>
+          <h3 class="card-title" style="font-size:34px;">${item.title}</h3>
+          <p class="card-tagline" style="font-size:15px;">${item.tagline}</p>
           <ul class="card-list">
-            ${item.deliverables
-              .slice(0, 3)
-              .map((line) => `<li>${line}</li>`)
-              .join('')}
+            ${(item.deliverables || []).map((line) => `<li>${line}</li>`).join('')}
           </ul>
         </div>
-        <div class="card-footer">
-          <div class="price-row">
-            <span class="price-amount">${formatInr(item.priceInr)}</span>
-            <span class="price-billing">${item.billingLabel}</span>
+
+        <div class="featured-aside">
+          <div>
+            <div class="featured-meta-grid">
+              <div class="featured-meta-row">
+                <span class="featured-meta-key">Format</span>
+                <span class="featured-meta-val">${item.format}</span>
+              </div>
+              <div class="featured-meta-row">
+                <span class="featured-meta-key">Structure</span>
+                <span class="featured-meta-val">${item.duration}</span>
+              </div>
+              ${Object.entries(item.specs || {})
+                .map(
+                  ([k, v]) => `
+                  <div class="featured-meta-row">
+                    <span class="featured-meta-key">${k}</span>
+                    <span class="featured-meta-val">${v}</span>
+                  </div>
+                `
+                )
+                .join('')}
+            </div>
           </div>
-          <div class="card-actions">
-            <button type="button" class="btn-sm js-open-modal" data-id="${item.id}" data-focus="specs">
-              Specifications
-            </button>
-            <button type="button" class="btn-sm btn-sm-primary js-open-modal" data-id="${item.id}" data-focus="pay">
-              Enroll / Buy
-            </button>
+
+          <div class="card-footer">
+            <div class="price-row">
+              <span class="price-amount" style="font-size:38px;">${formatPrice(item)}</span>
+              <span class="price-billing">${item.billingLabel}</span>
+            </div>
+            <div class="card-actions">
+              <button type="button" class="btn-sm js-open-modal" data-id="${item.id}" data-focus="specs">
+                Curriculum Details
+              </button>
+              <button type="button" class="btn-sm btn-sm-primary js-open-modal" data-id="${item.id}" data-focus="pay">
+                Enroll &amp; Watch Now
+              </button>
+            </div>
           </div>
         </div>
       </article>
-    `
-    )
-    .join('');
+    `;
+  } else {
+    grid.classList.remove('single-item');
+    grid.innerHTML = items
+      .map(
+        (item) => `
+        <article class="offering-card" data-id="${item.id}">
+          <div>
+            <div class="card-meta">
+              <span class="card-code">${item.code}</span>
+              <span class="card-category">${item.categoryLabel}</span>
+            </div>
+            <h3 class="card-title">${item.title}</h3>
+            <p class="card-tagline">${item.tagline}</p>
+            <ul class="card-list">
+              ${item.deliverables
+                .slice(0, 3)
+                .map((line) => `<li>${line}</li>`)
+                .join('')}
+            </ul>
+          </div>
+          <div class="card-footer">
+            <div class="price-row">
+              <span class="price-amount">${formatPrice(item)}</span>
+              <span class="price-billing">${item.billingLabel}</span>
+            </div>
+            <div class="card-actions">
+              <button type="button" class="btn-sm js-open-modal" data-id="${item.id}" data-focus="specs">
+                Specifications
+              </button>
+              <button type="button" class="btn-sm btn-sm-primary js-open-modal" data-id="${item.id}" data-focus="pay">
+                Enroll / Buy
+              </button>
+            </div>
+          </div>
+        </article>
+      `
+      )
+      .join('');
+  }
 
   grid.querySelectorAll('.js-open-modal').forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -94,7 +200,7 @@ function openModal(item, focusForm = false) {
   document.getElementById('modalCode').textContent = `${item.code} // ${item.categoryLabel.toUpperCase()}`;
   document.getElementById('modalTitle').textContent = item.title;
   document.getElementById('modalTagline').textContent = item.tagline;
-  document.getElementById('modalPrice').textContent = formatInr(item.priceInr);
+  document.getElementById('modalPrice').textContent = `${formatPrice(item)} (${state.currency})`;
   document.getElementById('modalBilling').textContent = item.billingLabel;
 
   const specs = Object.entries(item.specs || {});
@@ -146,7 +252,7 @@ async function handleCheckoutSubmit(event) {
   const phone = document.getElementById('custPhone').value.trim();
 
   payBtn.disabled = true;
-  payBtn.textContent = 'Initialising Razorpay Order…';
+  payBtn.textContent = 'Initializing Razorpay Order…';
   setStatus('', '');
 
   try {
@@ -155,6 +261,7 @@ async function handleCheckoutSubmit(event) {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         productId: state.selected.id,
+        currency: state.currency,
         customer: { name, email, phone },
         igUserId: state.igUserId,
       }),
@@ -174,7 +281,7 @@ async function handleCheckoutSubmit(event) {
       amount: data.order.amount,
       currency: data.order.currency,
       name: state.brand?.legalName || 'FORMA LABS EDUVENTURES',
-      description: `${state.selected.code} — 4{state.selected.title}`,
+      description: `${state.selected.code} — ${state.selected.title}`,
       order_id: data.order.id,
       prefill: { name, email, contact: phone },
       notes: {
@@ -184,7 +291,7 @@ async function handleCheckoutSubmit(event) {
       theme: { color: '#111315' },
       handler: async (paymentResponse) => {
         try {
-          setStatus('success', 'Verifying payment signature…');
+          setStatus('success', 'Verifying payment signature & unlocking course portal…');
           const verifyRes = await fetch('/api/verify-payment', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
@@ -199,9 +306,16 @@ async function handleCheckoutSubmit(event) {
           if (!verifyRes.ok) {
             throw new Error(verifyData.error || 'Payment verification failed.');
           }
+
+          const portalBtn = verifyData.accessUrl
+            ? `<div style="margin-top:14px;"><a href="${verifyData.accessUrl}" class="btn-primary" style="display:inline-flex;text-decoration:none;">Watch Course Now &rarr;</a></div>`
+            : '';
+
           setStatus(
             'success',
-            `<strong>Payment Verified.</strong><br/>Order: <code>${paymentResponse.razorpay_order_id}</code><br/>Payment: <code>${paymentResponse.razorpay_payment_id}</code><br/>Access confirmation has been prepared for <strong>${email}</strong>${ state.igUserId ? ' and dispatched to your Instagram DM.' : '.' }`
+            `<strong>Payment Verified.</strong><br/>Order: <code>${paymentResponse.razorpay_order_id}</code><br/>Payment: <code>${paymentResponse.razorpay_payment_id}</code><br/>Course access is unlocked below${
+              state.igUserId ? ' and sent directly to your Instagram DM.' : '.'
+            }${portalBtn}`
           );
         } catch (err) {
           setStatus('error', err.message || 'Verification error.');
@@ -231,11 +345,11 @@ async function handleCheckoutSubmit(event) {
 async function bootstrap() {
   initInstagramTracking();
 
-  document.querySelectorAll('.filter-btn').forEach((btn) => {
+  document.querySelectorAll('.currency-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
-      document.querySelectorAll('.filter-btn').forEach((b) => b.classList.remove('active'));
+      document.querySelectorAll('.currency-btn').forEach((b) => b.classList.remove('active'));
       btn.classList.add('active');
-      state.filter = btn.dataset.filter || 'all';
+      state.currency = btn.dataset.currency || 'INR';
       renderCatalog();
     });
   });
@@ -252,6 +366,7 @@ async function bootstrap() {
     state.offerings = data.offerings || [];
     state.brand = data.brand || null;
     state.razorpayKeyId = data.razorpayKeyId || null;
+    renderFilters();
     renderCatalog();
   } catch (err) {
     document.getElementById('catalogGrid').innerHTML =

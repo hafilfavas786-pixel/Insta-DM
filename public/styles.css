@@ -468,12 +468,46 @@ button {
   color: var(--ink-on-dark-muted);
 }
 
-/* Filter Tabs */
+/* Filter & Currency Toolbar */
+.catalog-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 36px;
+}
+
 .filter-bar {
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
-  margin-bottom: 36px;
+}
+
+.currency-switch {
+  display: inline-flex;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-paper);
+  padding: 3px;
+  gap: 3px;
+}
+
+.currency-btn {
+  padding: 8px 14px;
+  border: none;
+  background: transparent;
+  color: var(--ink-secondary);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all 0.2s var(--ease);
+}
+
+.currency-btn.active {
+  background: var(--ink-primary);
+  color: var(--bg-paper);
 }
 
 .filter-btn {
@@ -504,6 +538,55 @@ button {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 24px;
+}
+
+.catalog-grid.single-item {
+  grid-template-columns: 1fr;
+}
+
+.offering-card.featured-card {
+  display: grid;
+  grid-template-columns: 1.45fr 0.95fr;
+  gap: 36px;
+  padding: 40px;
+  align-items: stretch;
+}
+
+.offering-card.featured-card .featured-aside {
+  border-left: 1px solid var(--border-light);
+  padding-left: 36px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.featured-meta-grid {
+  display: grid;
+  gap: 12px;
+  margin-bottom: 28px;
+}
+
+.featured-meta-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px dashed var(--border-light);
+  font-size: 13px;
+}
+
+.featured-meta-key {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--ink-muted);
+}
+
+.featured-meta-val {
+  font-weight: 600;
+  color: var(--ink-primary);
+  text-align: right;
 }
 
 .offering-card {
@@ -628,7 +711,7 @@ button {
 }
 
 .btn-sm:hover {
-  border-color: var(--accent-bronze);
+  border-color: var(--ink-primary);
   background: var(--bg-stone);
 }
 
@@ -901,8 +984,15 @@ button {
   }
   .catalog-grid,
   .pillars-grid,
-  .footer-grid {
+  .footer-grid,
+  .offering-card.featured-card {
     grid-template-columns: 1fr;
+  }
+  .offering-card.featured-card .featured-aside {
+    border-left: none;
+    border-top: 1px solid var(--border-light);
+    padding-left: 0;
+    padding-top: 24px;
   }
   .nav-links {
     display: none;
