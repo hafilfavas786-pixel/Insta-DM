@@ -1,4 +1,4 @@
-import { BRAND, OFFERINGS } from '../config/catalog.js';
+import { BRAND, getPublicOfferings } from '../config/catalog.js';
 import { getRazorpayKeyId } from '../lib/razorpay.js';
 
 export default function handler(req, res) {
@@ -17,6 +17,6 @@ export default function handler(req, res) {
       location: BRAND.location,
     },
     razorpayKeyId: getRazorpayKeyId() ? 'configured' : 'missing',
-    offerings: OFFERINGS,
+    offerings: getPublicOfferings(),
   });
 }

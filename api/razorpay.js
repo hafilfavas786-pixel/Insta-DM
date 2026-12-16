@@ -1,6 +1,7 @@
-import { AUTOMATION } from '../config/catalog.js';
+import { AUTOMATION, BRAND } from '../config/catalog.js';
 import { sendTextDm } from '../lib/instagram.js';
 import {
+  buildSignedAccessUrl,
   getRazorpayWebhookSecret,
   readRawBody,
   verifyWebhookSignature,
@@ -45,15 +46,28 @@ export default async function handler(req, res) {
       const notes =
         paymentEntity.notes || orderEntity.notes || linkEntity.notes || {};
       const igUserId = notes.ig_user_id;
-      const productTitle = notes.product_title || 'Forma Labs Program';
-      const refId = paymentEntity.id || orderEntity.id || linkEntity.id || 'confirmed';
+      const productTitle = notes.product_title || 'Forma Labs Course';
+      const productId = notes.product_id || 'course-ai-agents';
+      const orderId = paymentEntity.order_id || orderEntity.id || '';
+      const paymentId = paymentEntity.id || '';
+      const refId = paymentId || orderId || linkEntity.id || 'confirmed';
+      const accessUrl =
+        orderId && paymentId
+          ? buildSignedAccessUrl({
+              siteUrl: BRAND.siteUrl,
+              orderId,
+              paymentId,
+              productId,
+            })
+          : null;
 
       if (igUserId) {
         try {
-          await sendTextDm(
-            igUserId,
-            `${AUTOMATION.paymentConfirmationPrefix} ${refId} (${productTitle}).`
-          );
+          const dmLines = [`${AUTOMATION.paymentConfirmationPrefix} ${refId} (${productTitle}).`];
+          if (accessUrl) {
+            dmLines.push('', `Access your course here: ${accessUrl}`);
+          }
+          await sendTextDm(igUserId, dmLines.join('\n'));
           console.log(`Dispatched Razorpay confirmation DM to ${igUserId}`);
         } catch (dmErr) {
           console.error(`Failed sending Razorpay confirmation DM to ${igUserId}:`, dmErr.message);

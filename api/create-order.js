@@ -1,5 +1,9 @@
-import { BRAND, getOfferingById } from '../config/catalog.js';
-import { createRazorpayOrder, getRazorpayKeyId } from '../lib/razorpay.js';
+import { getOfferingById } from '../config/catalog.js';
+import {
+  createRazorpayOrder,
+  getRazorpayKeyId,
+  getSupportedCurrency,
+} from '../lib/razorpay.js';
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') {
@@ -7,19 +11,21 @@ export default async function handler(req, res) {
   }
 
   try {
-    const { productId, customer = {}, igUserId = '' } = req.body || {};
+    const { productId, currency: requestedCurrency, customer = {}, igUserId = '' } = req.body || {};
     const offering = getOfferingById(productId);
 
     if (!offering) {
       return res.status(400).json({ error: 'Invalid offering selected.' });
     }
 
-    const amountPaise = Math.round(offering.priceInr * 100);
+    const currency = getSupportedCurrency(requestedCurrency, offering);
+    const unitPrice = currency === 'USD' ? offering.priceUsd : offering.priceInr;
+    const amountSubunits = Math.round(unitPrice * 100);
     const receipt = `${offering.code}_${Date.now()}`.slice(0, 40);
 
     const order = await createRazorpayOrder({
-      amountPaise,
-      currency: BRAND.currency,
+      amountSubunits,
+      currency,
       receipt,
       notes: {
         product_id: offering.id,
