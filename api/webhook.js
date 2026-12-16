@@ -8,7 +8,7 @@ import {
   shouldTriggerForComment,
   verifyMetaSignature,
 } from '../lib/instagram.js';
-import { readRawBody } from '../lib/razorpay.js';
+import { readRawBodyWithMeta } from '../lib/razorpay.js';
 
 export const config = {
   api: {
@@ -31,11 +31,23 @@ export default async function handler(req, res) {
 
   if (req.method === 'POST') {
     try {
-      const rawBody = await readRawBody(req);
+      const { buffer: rawBuffer, text: rawBody, source: bodySource } = await readRawBodyWithMeta(req);
       const signature = req.headers['x-hub-signature-256'];
 
-      if (signature && !verifyMetaSignature(rawBody, signature)) {
-        console.warn('Invalid Meta x-hub-signature-256');
+      if (signature && !verifyMetaSignature(rawBuffer, signature)) {
+        console.warn(
+          'Invalid Meta x-hub-signature-256:',
+          JSON.stringify({
+            bodySource,
+            rawBytes: rawBuffer.length,
+            readableEnded: Boolean(req.readableEnded),
+            hasBodyObj: Boolean(req.body),
+            contentType: req.headers['content-type'] || '',
+            sigPrefix: String(signature).slice(0, 7),
+            sigLen: String(signature).length,
+            hasAppSecret: Boolean(process.env.facebook_app_secret || process.env.FACEBOOK_APP_SECRET),
+          })
+        );
         return res.status(403).send('Invalid signature');
       }
 
