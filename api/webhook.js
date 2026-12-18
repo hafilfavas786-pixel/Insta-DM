@@ -1,6 +1,8 @@
 import { AUTOMATION } from '../config/catalog.js';
 import {
   checkUserFollowsBusiness,
+  isAllowedByTestMode,
+  isFollowGateConfirmationEvent,
   replyToCommentPublicly,
   sendFollowPromptDm,
   sendPrivateReplyFollowGate,
@@ -66,9 +68,17 @@ export default async function handler(req, res) {
               const comment = change.value;
               const commentId = comment.id;
               const commenterId = comment.from?.id;
+              const commenterUsername = comment.from?.username || '';
               const commentText = comment.text || '';
 
               if (!commentId || commenterId === ownIgId) {
+                continue;
+              }
+
+              if (!isAllowedByTestMode({ userId: commenterId, username: commenterUsername })) {
+                console.log(
+                  `Comment ${commentId} ignored (testMode allowlist blocked user ${commenterUsername || commenterId || 'unknown'}).`
+                );
                 continue;
               }
 
@@ -94,7 +104,8 @@ export default async function handler(req, res) {
             }
           }
 
-          // 2. Handle Instagram DMs & Postback Button Taps -> Follow Verification -> Site Link
+          // 2. Handle ONLY Follow-Gate Verification taps or exact confirm keywords.
+          //    Ordinary incoming DMs are strictly ignored.
           if (Array.isArray(entry.messaging)) {
             for (const event of entry.messaging) {
               if (event.message?.is_echo) continue;
@@ -103,13 +114,37 @@ export default async function handler(req, res) {
               const senderId = event.sender?.id;
               if (!senderId || senderId === ownIgId) continue;
 
+              if (!isFollowGateConfirmationEvent(event)) {
+                console.log(`DM from ${senderId} ignored (not a follow-gate confirmation event).`);
+                continue;
+              }
+
               try {
+                let followStatus = null;
+
+                if (AUTOMATION.testMode?.enabled) {
+                  let allowed = isAllowedByTestMode({ userId: senderId });
+                  if (!allowed && (AUTOMATION.testMode.allowedUsernames || []).length > 0) {
+                    followStatus = await checkUserFollowsBusiness(senderId);
+                    allowed = isAllowedByTestMode({
+                      userId: senderId,
+                      username: followStatus.profile?.username,
+                    });
+                  }
+                  if (!allowed) {
+                    console.log(`DM from ${senderId} ignored (testMode allowlist blocked sender).`);
+                    continue;
+                  }
+                }
+
                 if (!AUTOMATION.followGate.enabled) {
                   await sendUnlockedPortalDm(senderId);
                   continue;
                 }
 
-                const followStatus = await checkUserFollowsBusiness(senderId);
+                if (!followStatus) {
+                  followStatus = await checkUserFollowsBusiness(senderId);
+                }
                 console.log(`Follow status for ${senderId}:`, JSON.stringify(followStatus));
 
                 if (followStatus.known && !followStatus.isFollowing) {

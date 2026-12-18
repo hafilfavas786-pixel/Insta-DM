@@ -39,7 +39,7 @@ export default async function handler(req, res) {
 
     if (igUserId && process.env.IG_ACCESS_TOKEN) {
       try {
-        const title = offering ? offering.title : 'Forma Labs Course';
+        const title = offering ? offering.title : 'Hafil Labs Course';
         const dmLines = [`${AUTOMATION.paymentConfirmationPrefix} ${razorpay_payment_id} (${title}).`];
         if (accessUrl) {
           dmLines.push('', `Access your course here: ${accessUrl}`);

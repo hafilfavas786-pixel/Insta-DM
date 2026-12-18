@@ -46,7 +46,7 @@ export default async function handler(req, res) {
       const notes =
         paymentEntity.notes || orderEntity.notes || linkEntity.notes || {};
       const igUserId = notes.ig_user_id;
-      const productTitle = notes.product_title || 'Forma Labs Course';
+      const productTitle = notes.product_title || 'Hafil Labs Course';
       const productId = notes.product_id || 'course-ai-agents';
       const orderId = paymentEntity.order_id || orderEntity.id || '';
       const paymentId = paymentEntity.id || '';
