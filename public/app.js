@@ -27,9 +27,9 @@ function initInstagramTracking() {
   const params = new URLSearchParams(window.location.search);
   const igFromUrl = params.get('ig');
   if (igFromUrl) {
-    sessionStorage.setItem('formalabs_ig_id', igFromUrl);
+    sessionStorage.setItem('hafillabs_ig_id', igFromUrl);
   }
-  state.igUserId = igFromUrl || sessionStorage.getItem('formalabs_ig_id') || null;
+  state.igUserId = igFromUrl || sessionStorage.getItem('hafillabs_ig_id') || null;
   if (state.igUserId) {
     document.getElementById('igBanner')?.classList.add('visible');
   }
@@ -280,7 +280,7 @@ async function handleCheckoutSubmit(event) {
       key: data.keyId,
       amount: data.order.amount,
       currency: data.order.currency,
-      name: state.brand?.legalName || 'FORMA LABS EDUVENTURES',
+      name: state.brand?.legalName || 'HAFIL LABS EDUVENTURES',
       description: `${state.selected.code} — ${state.selected.title}`,
       order_id: data.order.id,
       prefill: { name, email, contact: phone },
