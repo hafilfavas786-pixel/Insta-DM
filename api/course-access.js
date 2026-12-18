@@ -1,7 +1,9 @@
-import { getOfferingById, OFFERINGS } from '../config/catalog.js';
+import { getOfferingById } from '../config/catalog.js';
 import { verifyAccessToken } from '../lib/razorpay.js';
 
 export default function handler(req, res) {
+  res.setHeader('Cache-Control', 'no-store, private');
+
   if (req.method !== 'GET') {
     return res.status(405).json({ error: 'Method Not Allowed' });
   }
@@ -11,6 +13,18 @@ export default function handler(req, res) {
   const productId = String(req.query.product_id || '').trim();
   const token = String(req.query.token || '').trim();
 
+  if (
+    !/^order_[A-Za-z0-9]{6,32}$/.test(orderId) ||
+    !/^pay_[A-Za-z0-9]{6,32}$/.test(paymentId) ||
+    !/^[A-Za-z0-9_-]{1,64}$/.test(productId) ||
+    !/^[a-fA-F0-9]{64}$/.test(token)
+  ) {
+    return res.status(403).json({
+      authorized: false,
+      error: 'Access denied. Valid payment verification token is required.',
+    });
+  }
+
   if (!verifyAccessToken({ orderId, paymentId, productId, token })) {
     return res.status(403).json({
       authorized: false,
@@ -18,8 +32,17 @@ export default function handler(req, res) {
     });
   }
 
-  const offering = getOfferingById(productId) || OFFERINGS[0];
-  const driveId = offering?.videoDriveId || '';
+  const offering = getOfferingById(productId);
+  if (!offering) {
+    return res.status(404).json({
+      authorized: false,
+      error: 'Course offering not found.',
+    });
+  }
+
+  const driveId = /^[A-Za-z0-9_-]{10,80}$/.test(String(offering.videoDriveId || ''))
+    ? offering.videoDriveId
+    : '';
 
   return res.status(200).json({
     authorized: true,

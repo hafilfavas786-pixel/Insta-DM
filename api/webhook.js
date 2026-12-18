@@ -1,3 +1,4 @@
+import crypto from 'crypto';
 import { AUTOMATION } from '../config/catalog.js';
 import {
   checkUserFollowsBusiness,
@@ -18,42 +19,63 @@ export const config = {
   },
 };
 
+function safeTokenEqual(a, b) {
+  const left = Buffer.from(String(a || ''), 'utf8');
+  const right = Buffer.from(String(b || ''), 'utf8');
+  if (left.length === 0 || left.length !== right.length) return false;
+  return crypto.timingSafeEqual(left, right);
+}
+
 export default async function handler(req, res) {
   if (req.method === 'GET') {
     const mode = req.query['hub.mode'];
     const token = req.query['hub.verify_token'];
     const challenge = req.query['hub.challenge'];
+    const expectedToken = (process.env.VERIFY_TOKEN || '').trim();
 
-    if (mode === 'subscribe' && token === process.env.VERIFY_TOKEN) {
+    if (!expectedToken) {
+      return res.status(500).send('Webhook verify token not configured');
+    }
+
+    if (mode === 'subscribe' && safeTokenEqual(token, expectedToken)) {
       res.setHeader('Content-Type', 'text/plain; charset=utf-8');
-      return res.status(200).send(challenge);
+      return res.status(200).send(String(challenge || ''));
     }
     return res.status(403).send('Forbidden');
   }
 
   if (req.method === 'POST') {
     try {
+      const appSecret = (process.env.facebook_app_secret || process.env.FACEBOOK_APP_SECRET || '').trim();
+      if (!appSecret) {
+        console.error('Meta app secret missing; rejecting webhook (fail-closed).');
+        return res.status(500).send('Webhook secret not configured');
+      }
+
       const { buffer: rawBuffer, text: rawBody, source: bodySource } = await readRawBodyWithMeta(req);
       const signature = req.headers['x-hub-signature-256'];
 
-      if (signature && !verifyMetaSignature(rawBuffer, signature)) {
+      // Fail closed: require a valid x-hub-signature-256 on EVERY webhook POST.
+      if (!signature || !verifyMetaSignature(rawBuffer, signature)) {
         console.warn(
-          'Invalid Meta x-hub-signature-256:',
+          'Rejected Meta webhook signature:',
           JSON.stringify({
             bodySource,
             rawBytes: rawBuffer.length,
-            readableEnded: Boolean(req.readableEnded),
-            hasBodyObj: Boolean(req.body),
-            contentType: req.headers['content-type'] || '',
-            sigPrefix: String(signature).slice(0, 7),
-            sigLen: String(signature).length,
-            hasAppSecret: Boolean(process.env.facebook_app_secret || process.env.FACEBOOK_APP_SECRET),
+            hasSignature: Boolean(signature),
+            sigLen: signature ? String(signature).length : 0,
+            hasAppSecret: true,
           })
         );
         return res.status(403).send('Invalid signature');
       }
 
-      const payload = rawBody ? JSON.parse(rawBody) : {};
+      let payload = {};
+      try {
+        payload = rawBody ? JSON.parse(rawBody) : {};
+      } catch {
+        return res.status(400).send('Invalid JSON payload');
+      }
       console.log('Meta webhook payload:', JSON.stringify(payload));
 
       const ownIgId = (process.env.IG_ACCOUNT_ID || '17841402002748237').trim();
