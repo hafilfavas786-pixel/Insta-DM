@@ -8,10 +8,10 @@
  */
 
 export const BRAND = {
-  studioName: 'FORMA LABS',
+  studioName: 'HAFIL LABS',
   studioSubtitle: 'ARCHITECTURAL AI & COMPUTATION',
-  legalName: 'FORMA LABS EDUVENTURES',
-  founderName: 'Forma Faculty',
+  legalName: 'HAFIL LABS EDUVENTURES',
+  founderName: 'Hafil Favas',
   founderRole: 'Principal Architect & Computational AI Lead',
   instagramHandle: '@hafil_favas',
   instagramUrl: 'https://www.instagram.com/hafil_favas/',
@@ -23,9 +23,17 @@ export const BRAND = {
 };
 
 export const AUTOMATION = {
-  // Set triggerOnAllComments to false to reply ONLY when a comment contains one of `keywords`.
-  triggerOnAllComments: true,
-  keywords: ['COURSE', 'AI', 'AGENT', 'LINK', 'PRICE', 'DETAILS', 'JOIN', 'WORKFLOW'],
+  // Set triggerOnAllComments to false to reply ONLY when a post/reel comment contains a whole-word keyword below.
+  triggerOnAllComments: false,
+  keywords: ['COURSE', 'AI', 'AGENT', 'AGENTS', 'LINK', 'GUIDE', 'PRICE', 'DETAILS', 'JOIN', 'WORKFLOW'],
+
+  // Optional test-only allowlist (useful while Meta app is Live/Published).
+  // Set enabled: true and add your tester Instagram username(s) or IG user ID(s) to block everyone else.
+  testMode: {
+    enabled: false,
+    allowedUsernames: [], // e.g. ['your_test_account']
+    allowedUserIds: [],   // e.g. ['1234567890123456']
+  },
 
   // Public reply under the user's comment (set enabled: false to only send a DM).
   publicCommentReply: {
@@ -34,11 +42,14 @@ export const AUTOMATION = {
   },
 
   // Follow-gate verification settings in Instagram DM.
+  // Ordinary incoming DMs are IGNORED. Automation only responds to the Verify button tap
+  // or one of the exact confirmKeywords below.
   followGate: {
     enabled: true,
-    // Sent as the 1st Private Reply DM when someone comments on a Reel/Post
+    confirmKeywords: ['FOLLOWED', 'GETLINK', 'GET LINK'],
+    // Sent as the 1st Private Reply DM when someone comments a matching keyword on a Reel/Post
     initialPrompt:
-      'Thank you for connecting with Forma Labs. To unlock access to our AI Agents for Architecture Designers course, please follow @hafil_favas and tap below to verify.',
+      'Thank you for connecting with Hafil Labs. To unlock access to our AI Agents for Architecture Designers course, please follow @hafil_favas and tap below to verify.',
     verifyButtonTitle: 'I Follow — Get Link',
     // Sent if user replies/taps button BEFORE following @hafil_favas
     notFollowingReply:
@@ -51,7 +62,7 @@ export const AUTOMATION = {
 
   // DM sent automatically after Razorpay payment succeeds (when user arrived from Instagram DM).
   paymentConfirmationPrefix:
-    'Payment confirmed. Thank you for enrolling with Forma Labs (FORMA LABS EDUVENTURES). Your order reference is',
+    'Payment confirmed. Thank you for enrolling with Hafil Labs (HAFIL LABS EDUVENTURES). Your order reference is',
 };
 
 export const OFFERINGS = [
@@ -92,7 +103,7 @@ export const OFFERINGS = [
    *   code: 'PLG-01',
    *   category: 'plugin',
    *   categoryLabel: 'CAD / BIM Plugin',
-   *   title: 'Forma Parametric Facade & Fenestration Suite',
+   *   title: 'Hafil Labs Parametric Facade & Fenestration Suite',
    *   tagline: 'Precision Ruby & Python plugin for rapid louvers, parametric openings, and architectural detailing.',
    *   priceInr: 2499,
    *   priceUsd: 35,
