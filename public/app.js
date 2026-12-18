@@ -1,3 +1,24 @@
+function escapeHtml(value) {
+  return String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function safeHref(url) {
+  const s = String(url || '').trim();
+  if (s.startsWith('/') && !s.startsWith('//')) return s;
+  try {
+    const parsed = new URL(s);
+    if (parsed.protocol === 'https:' || parsed.protocol === 'http:') return parsed.toString();
+  } catch {
+    return '#';
+  }
+  return '#';
+}
+
 const state = {
   offerings: [],
   brand: null,
@@ -90,16 +111,16 @@ function renderCatalog() {
     const item = items[0];
     grid.classList.add('single-item');
     grid.innerHTML = `
-      <article class="offering-card featured-card" data-id="${item.id}">
+      <article class="offering-card featured-card" data-id="${escapeHtml(item.id)}">
         <div>
           <div class="card-meta">
-            <span class="card-code">${item.code} · ${item.badge || 'FLAGSHIP'}</span>
-            <span class="card-category">${item.categoryLabel}</span>
+            <span class="card-code">${escapeHtml(item.code)} · ${escapeHtml(item.badge || 'FLAGSHIP')}</span>
+            <span class="card-category">${escapeHtml(item.categoryLabel)}</span>
           </div>
-          <h3 class="card-title" style="font-size:34px;">${item.title}</h3>
-          <p class="card-tagline" style="font-size:15px;">${item.tagline}</p>
+          <h3 class="card-title" style="font-size:34px;">${escapeHtml(item.title)}</h3>
+          <p class="card-tagline" style="font-size:15px;">${escapeHtml(item.tagline)}</p>
           <ul class="card-list">
-            ${(item.deliverables || []).map((line) => `<li>${line}</li>`).join('')}
+            ${(item.deliverables || []).map((line) => `<li>${escapeHtml(line)}</li>`).join('')}
           </ul>
         </div>
 
@@ -108,18 +129,18 @@ function renderCatalog() {
             <div class="featured-meta-grid">
               <div class="featured-meta-row">
                 <span class="featured-meta-key">Format</span>
-                <span class="featured-meta-val">${item.format}</span>
+                <span class="featured-meta-val">${escapeHtml(item.format)}</span>
               </div>
               <div class="featured-meta-row">
                 <span class="featured-meta-key">Structure</span>
-                <span class="featured-meta-val">${item.duration}</span>
+                <span class="featured-meta-val">${escapeHtml(item.duration)}</span>
               </div>
               ${Object.entries(item.specs || {})
                 .map(
                   ([k, v]) => `
                   <div class="featured-meta-row">
-                    <span class="featured-meta-key">${k}</span>
-                    <span class="featured-meta-val">${v}</span>
+                    <span class="featured-meta-key">${escapeHtml(k)}</span>
+                    <span class="featured-meta-val">${escapeHtml(v)}</span>
                   </div>
                 `
                 )
@@ -129,14 +150,14 @@ function renderCatalog() {
 
           <div class="card-footer">
             <div class="price-row">
-              <span class="price-amount" style="font-size:38px;">${formatPrice(item)}</span>
-              <span class="price-billing">${item.billingLabel}</span>
+              <span class="price-amount" style="font-size:38px;">${escapeHtml(formatPrice(item))}</span>
+              <span class="price-billing">${escapeHtml(item.billingLabel)}</span>
             </div>
             <div class="card-actions">
-              <button type="button" class="btn-sm js-open-modal" data-id="${item.id}" data-focus="specs">
+              <button type="button" class="btn-sm js-open-modal" data-id="${escapeHtml(item.id)}" data-focus="specs">
                 Curriculum Details
               </button>
-              <button type="button" class="btn-sm btn-sm-primary js-open-modal" data-id="${item.id}" data-focus="pay">
+              <button type="button" class="btn-sm btn-sm-primary js-open-modal" data-id="${escapeHtml(item.id)}" data-focus="pay">
                 Enroll &amp; Watch Now
               </button>
             </div>
@@ -149,31 +170,31 @@ function renderCatalog() {
     grid.innerHTML = items
       .map(
         (item) => `
-        <article class="offering-card" data-id="${item.id}">
+        <article class="offering-card" data-id="${escapeHtml(item.id)}">
           <div>
             <div class="card-meta">
-              <span class="card-code">${item.code}</span>
-              <span class="card-category">${item.categoryLabel}</span>
+              <span class="card-code">${escapeHtml(item.code)}</span>
+              <span class="card-category">${escapeHtml(item.categoryLabel)}</span>
             </div>
-            <h3 class="card-title">${item.title}</h3>
-            <p class="card-tagline">${item.tagline}</p>
+            <h3 class="card-title">${escapeHtml(item.title)}</h3>
+            <p class="card-tagline">${escapeHtml(item.tagline)}</p>
             <ul class="card-list">
               ${item.deliverables
                 .slice(0, 3)
-                .map((line) => `<li>${line}</li>`)
+                .map((line) => `<li>${escapeHtml(line)}</li>`)
                 .join('')}
             </ul>
           </div>
           <div class="card-footer">
             <div class="price-row">
-              <span class="price-amount">${formatPrice(item)}</span>
-              <span class="price-billing">${item.billingLabel}</span>
+              <span class="price-amount">${escapeHtml(formatPrice(item))}</span>
+              <span class="price-billing">${escapeHtml(item.billingLabel)}</span>
             </div>
             <div class="card-actions">
-              <button type="button" class="btn-sm js-open-modal" data-id="${item.id}" data-focus="specs">
+              <button type="button" class="btn-sm js-open-modal" data-id="${escapeHtml(item.id)}" data-focus="specs">
                 Specifications
               </button>
-              <button type="button" class="btn-sm btn-sm-primary js-open-modal" data-id="${item.id}" data-focus="pay">
+              <button type="button" class="btn-sm btn-sm-primary js-open-modal" data-id="${escapeHtml(item.id)}" data-focus="pay">
                 Enroll / Buy
               </button>
             </div>
@@ -208,15 +229,15 @@ function openModal(item, focusForm = false) {
     .map(
       ([k, v]) => `
       <div>
-        <div class="spec-label">${k}</div>
-        <div class="spec-value">${v}</div>
+        <div class="spec-label">${escapeHtml(k)}</div>
+        <div class="spec-value">${escapeHtml(v)}</div>
       </div>
     `
     )
     .join('');
 
   document.getElementById('modalDeliverables').innerHTML = (item.deliverables || [])
-    .map((line) => `<li>${line}</li>`)
+    .map((line) => `<li>${escapeHtml(line)}</li>`)
     .join('');
 
   statusEl.className = 'checkout-status';
@@ -307,18 +328,19 @@ async function handleCheckoutSubmit(event) {
             throw new Error(verifyData.error || 'Payment verification failed.');
           }
 
-          const portalBtn = verifyData.accessUrl
-            ? `<div style="margin-top:14px;"><a href="${verifyData.accessUrl}" class="btn-primary" style="display:inline-flex;text-decoration:none;">Watch Course Now &rarr;</a></div>`
+          const safePortalUrl = verifyData.accessUrl ? safeHref(verifyData.accessUrl) : '';
+          const portalBtn = safePortalUrl && safePortalUrl !== '#'
+            ? `<div style="margin-top:14px;"><a href="${escapeHtml(safePortalUrl)}" class="btn-primary" style="display:inline-flex;text-decoration:none;">Watch Course Now &rarr;</a></div>`
             : '';
 
           setStatus(
             'success',
-            `<strong>Payment Verified.</strong><br/>Order: <code>${paymentResponse.razorpay_order_id}</code><br/>Payment: <code>${paymentResponse.razorpay_payment_id}</code><br/>Course access is unlocked below${
-              state.igUserId ? ' and sent directly to your Instagram DM.' : '.'
+            `<strong>Payment Verified.</strong><br/>Order: <code>${escapeHtml(paymentResponse.razorpay_order_id)}</code><br/>Payment: <code>${escapeHtml(paymentResponse.razorpay_payment_id)}</code><br/>Course access is unlocked below${
+              verifyData.dmDispatched ? ' and sent directly to your Instagram DM.' : '.'
             }${portalBtn}`
           );
         } catch (err) {
-          setStatus('error', err.message || 'Verification error.');
+          setStatus('error', escapeHtml(err.message || 'Verification error.'));
         }
       },
       modal: {
@@ -330,12 +352,12 @@ async function handleCheckoutSubmit(event) {
     });
 
     rzp.on('payment.failed', (resp) => {
-      setStatus('error', resp?.error?.description || 'Payment failed or was cancelled.');
+      setStatus('error', escapeHtml(resp?.error?.description || 'Payment failed or was cancelled.'));
     });
 
     rzp.open();
   } catch (err) {
-    setStatus('error', err.message || 'Unable to start checkout.');
+    setStatus('error', escapeHtml(err.message || 'Unable to start checkout.'));
   } finally {
     payBtn.disabled = false;
     payBtn.textContent = 'Proceed to Secure Razorpay Checkout';
